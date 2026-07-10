@@ -30,6 +30,7 @@ platform-android/       Android adapters/services/integration layer (future)
 testing/                shared test utilities (future)
 docs/
   architecture.md
+  feasibility.md
   limitations.md
   requirements.md
   security.md

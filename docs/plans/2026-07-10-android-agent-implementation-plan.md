@@ -13,7 +13,7 @@
 ## Planning Assumptions
 
 - Minimum target: modern Android baseline oriented around Android 14+ behavior.
-- Initial distribution target: GitHub releases/direct APK and developer builds; Google Play compatibility is desirable but not assumed for all advanced features.
+- Initial distribution target: GitHub releases/direct APK and developer builds; Google Play compatibility is desirable only for the constrained feature subset and is not assumed for advanced automation features.
 - Code, docs, comments, APIs, and commit messages must be in English.
 - UI screenshot/golden testing is not required in phase 1.
 - Future implementation may be delegated to weaker coding agents; therefore, every step must be explicit.
@@ -22,7 +22,7 @@
 
 - User can onboard, understand risks, and grant/revoke capabilities.
 - User can ingest shared text or documents, run a safe action, and inspect audit history.
-- User can enable a localhost-only endpoint and pair a client securely.
+- User can enable a localhost-only endpoint and pair a client securely, while same-device companion integrations prefer Binder/AIDL.
 - Notifications and storage workflows function within approved scopes.
 - Unit and instrumentation tests cover core policy, endpoint auth, storage adapters, and critical happy/failure paths.
 
@@ -407,7 +407,7 @@ git commit -m "feat: add constrained notification listener integration"
 
 ### Task 11: Create the localhost-only endpoint host
 
-**Objective:** Provide a safe programmable interface for explicit local clients.
+**Objective:** Provide a safe programmable interface for explicit local clients, with Binder/AIDL preferred for trusted same-device Android companions and localhost reserved for explicit local integrations.
 
 **Files:**
 - Create: `platform-android/endpoint/src/main/kotlin/.../LocalEndpointService.kt`
@@ -724,11 +724,14 @@ git commit -m "test: add MVP end-to-end instrumentation coverage"
 - unauthorized endpoint calls denied;
 - revoked capability grants deny action;
 - audit log redaction preserved;
-- expired approval rejected.
+- expired approval rejected;
+- package-visibility-denied paths fail safely;
+- persisted SAF access survives reboot and force-stop recovery where supported.
 
 ### Device coverage
 - Pixel emulator, latest stable system image;
 - Samsung physical device on supported One UI / Android version;
+- force-stop, reboot, doze, and battery-optimized vs exempted scenarios must be exercised explicitly;
 - at least one mid-tier device for thermal/background sanity.
 
 ### Not required in phase 1

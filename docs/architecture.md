@@ -6,10 +6,12 @@ The project should follow a layered, adapter-heavy architecture so that platform
 
 ```text
 :app (Android UI / dependency wiring)
+  -> :feature-home
   -> :feature-onboarding
   -> :feature-permissions
   -> :feature-audit
-  -> :feature-actions
+  -> :feature-automation
+  -> :feature-settings
   -> :core-model
   -> :core-policy
   -> :core-agent
@@ -29,7 +31,9 @@ Stable data structures:
 - action results;
 - permission grants;
 - audit events;
-- model execution requests.
+- model execution requests;
+- paired-client records;
+- persisted SAF/MediaStore resource handles.
 
 ### core-policy
 Owns:
@@ -37,7 +41,8 @@ Owns:
 - approval requirements;
 - risk tiers;
 - endpoint authorization rules;
-- action timeout defaults.
+- action timeout defaults;
+- package-visibility and permission precondition checks.
 
 ### core-agent
 Owns:
@@ -45,7 +50,8 @@ Owns:
 - tool selection;
 - workflow execution;
 - cancellation;
-- structured error mapping.
+- structured error mapping;
+- audit emission.
 
 ### platform-android-* modules
 One adapter module per concern:
@@ -60,12 +66,13 @@ Android framework APIs should stay here behind interfaces.
 ## Endpoint Model
 
 Preferred v1 endpoint model:
-1. localhost-only HTTP or WebSocket service;
-2. disabled by default;
-3. activated from settings by user;
-4. first-use pairing token;
-5. per-client scope and expiry;
-6. visible active-session indicator.
+1. Binder/AIDL for trusted same-device Android companion apps.
+2. localhost-only HTTP or WebSocket service for devtools, explicit local clients, or plugin compatibility.
+3. disabled by default;
+4. activated from settings by user;
+5. first-use pairing token;
+6. per-client scope and expiry;
+7. visible active-session indicator.
 
 Do not expose a public network listener by default.
 
@@ -76,10 +83,20 @@ Use Room for structured local state:
 - approvals;
 - paired clients;
 - queued tasks;
-- sync markers.
+- sync markers;
+- persisted URI permissions / resource catalog metadata.
 
 Use DataStore for settings/flags.
 Use Android Keystore-backed encrypted storage for secrets.
+
+## Storage Abstraction
+
+Use three storage roots:
+1. `privateAppData`;
+2. `userGrantedDocuments` via SAF;
+3. `sharedMedia` via MediaStore.
+
+Prefer URI/capability-based handles over raw filesystem paths.
 
 ## Background Execution
 
@@ -88,7 +105,15 @@ Use:
 - foreground services only when required by platform rules and visibly disclosed;
 - exact alarms only if a strong user-facing reason exists.
 
-Avoid building product assumptions on unrestricted background execution.
+Avoid building product assumptions on unrestricted background execution or silent always-on loops.
+
+## OEM Compatibility Layer
+
+Abstract:
+- battery-optimization education and settings deep links;
+- re-registration/recovery after reboot or force-stop;
+- Samsung-specific help flows for background reliability;
+- hardware-backed keystore capability detection.
 
 ## Optional Local Model Support
 
